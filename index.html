@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Métodos Numéricos para Raíces</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      padding: 24px;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 26px;
+      text-align: center;
+    }
+
+    .card {
+      background: #111827;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      margin-bottom: 24px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .col {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: #9ca3af;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 14px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 52px;
+    }
+
+    .small-hint {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .btn-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      background: #1d4ed8;
+      color: #e5e7eb;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s;
+    }
+
+    button:hover {
+      background: #2563eb;
+      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.4);
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: #374151;
+    }
+
+    button.secondary:hover {
+      background: #4b5563;
+      box-shadow: 0 6px 12px rgba(55, 65, 81, 0.6);
+    }
+
+    .output {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .output strong {
+      color: #facc15;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid #1f2937;
+      padding: 4px 6px;
+      text-align: right;
+    }
+
+    th {
+      background: #111827;
+      color: #9ca3af;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .table-container {
+      max-height: 260px;
+      overflow: auto;
+      margin-top: 8px;
+      border-radius: 8px;
+      border: 1px solid #1f2937;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 12px;
+      background: #020617;
+      border: 1px solid #1f2937;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Desafío de Métodos Numéricos – Raíces</h1>
+
+  <div class="card">
+    <div class="row">
+      <div class="col">
+        <label for="funcInput">Función f(x) = 0</label>
+        <textarea id="funcInput" placeholder="Ej: x^3 - exp(0.8*x) - 20"></textarea>
+        <div class="small-hint">
+          Usa: <code>x</code>, <code>^</code> para potencias, y funciones:
+          <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>exp</code>, <code>log</code>, <code>sqrt</code>, <code>pi</code>.<br>
+          Ejemplos: <br>
+          Ej1: <code>x^3 - exp(0.8*x) - 20</code> <br>
+          Ej2: <code>3*sin(0.5*x) - 0.5*x + 2</code>
+        </div>
+      </div>
+
+      <div class="col">
+        <label>Parámetros generales</label>
+        <div class="row">
+          <div class="col">
+            <label for="tolInput">Tolerancia</label>
+            <input id="tolInput" type="number" value="1e-6" step="any">
+          </div>
+          <div class="col">
+            <label for="maxIterInput">Máx. iteraciones</label>
+            <input id="maxIterInput" type="number" value="50" step="1">
+          </div>
+        </div>
+
+        <label style="margin-top:10px;">Parámetros de cada método</label>
+        <div class="row">
+          <div class="col">
+            <label for="aInput">Bisección: a</label>
+            <input id="aInput" type="number" placeholder="Ej: 3">
+          </div>
+          <div class="col">
+            <label for="bInput">Bisección: b</label>
+            <input id="bInput" type="number" placeholder="Ej: 4">
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <label for="x0Input">Newton / Secante: x₀</label>
+            <input id="x0Input" type="number" placeholder="Ej: 3.5">
+          </div>
+          <div class="col">
+            <label for="x1Input">Secante: x₁</label>
+            <input id="x1Input" type="number" placeholder="Ej: 4">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="runMethod('bisection')">Ejecutar Bisección</button>
+      <button onclick="runMethod('newton')">Ejecutar Newton-Raphson</button>
+      <button onclick="runMethod('secant')">Ejecutar Secante</button>
+      <button class="secondary" onclick="clearAll()">Limpiar</button>
+    </div>
+
+    <div class="output" id="output"></div>
+
+    <div class="table-container" id="tableContainer" style="display:none;">
+      <table>
+        <thead>
+        <tr>
+          <th>k</th>
+          <th>xₖ</th>
+          <th>f(xₖ)</th>
+          <th>error</th>
+        </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Gráfico de la función y aproximación de la raíz</label>
+    <canvas id="graph" width="900" height="350"></canvas>
+  </div>
+</div>
+
+<script>
+  // --------- Utilidades de parsing ---------
+  function parseFunction(expr) {
+    if (!expr || !expr.trim()) {
+      throw new Error("La función está vacía.");
+    }
+
+    let prepared = expr.trim();
+
+    // Reemplazamos ^ por ** para potencias
+    prepared = prepared.replace(/\^/g, "**");
+
+    // Reemplazos de funciones matemáticas a Math.*
+    prepared = prepared
+      .replace(/\bsin\b/gi, "Math.sin")
+      .replace(/\bcos\b/gi, "Math.cos")
+      .replace(/\btan\b/gi, "Math.tan")
+      .replace(/\bexp\b/gi, "Math.exp")
+      .replace(/\blog\b/gi, "Math.log")
+      .replace(/\bsqrt\b/gi, "Math.sqrt")
+      .replace(/\bpi\b/gi, "Math.PI");
+
+    // Creamos función f(x)
+    try {
+      // eslint-disable-next-line no-new-func
+      const f = new Function("x", "return " + prepared + ";");
+      // Probar una evaluación
+      const test = f(0);
+      if (!isFinite(test)) {
+        console.warn("Atención: f(0) no es finito, pero se continuará.");
+      }
+      return f;
+    } catch (e) {
+      console.error(e);
+      throw new Error("No se pudo interpretar la función. Revisa la sintaxis.");
+    }
+  }
+
+  function numericDerivative(f, x, h = 1e-6) {
+    return (f(x + h) - f(x - h)) / (2 * h);
+  }
+
+  // --------- Métodos numéricos ---------
+  function bisection(f, a, b, tol, maxIter) {
+    const fa = f(a);
+    const fb = f(b);
+    if (fa * fb > 0) {
+      throw new Error("En [a,b] no hay cambio de signo (f(a) y f(b) tienen el mismo signo).");
+    }
+    const iter = [];
+    let left = a, right = b;
+    let prevM = null;
+    let m = null, fm = null;
+
+    for (let k = 1; k <= maxIter; k++) {
+      m = 0.5 * (left + right);
+      fm = f(m);
+      const error = prevM === null ? null : Math.abs(m - prevM);
+      iter.push({
+        k,
+        x: m,
+        fx: fm,
+        error: error
+      });
+
+      if (Math.abs(fm) < tol || (error !== null && error < tol)) {
+        break;
+      }
+
+      if (fa * fm < 0) {
+        right = m;
+      } else {
+        left = m;
+      }
+      prevM = m;
+    }
+
+    return { root: m, iterations: iter, domain: [a, b] };
+  }
+
+  function newtonMethod(f, x0, tol, maxIter) {
+    const iter = [];
+    let x = x0;
+
+    for (let k = 1; k <= maxIter; k++) {
+      const fx = f(x);
+      const dfx = numericDerivative(f, x);
+      if (dfx === 0) {
+        throw new Error("La derivada numérica es cero, Newton no puede continuar.");
+      }
+      const xNew = x - fx / dfx;
+      const error = Math.abs(xNew - x);
+
+      iter.push({
+        k,
+        x: xNew,
+        fx: f(xNew),
+        error: error
+      });
+
+      if (error < tol || Math.abs(fx) < tol) {
+        x = xNew;
+        break;
+      }
+      x = xNew;
+    }
+
+    return { root: x, iterations: iter, domain: [x0 - 5, x0 + 5] };
+  }
+
+  function secantMethod(f, x0, x1, tol, maxIter) {
+    const iter = [];
+    let xPrev = x0;
+    let x = x1;
+    let fPrev = f(xPrev);
+    let fCurr = f(x);
+
+    for (let k = 1; k <= maxIter; k++) {
+      if (fCurr === fPrev) {
+        throw new Error("f(x_k) = f(x_{k-1}), la secante no puede continuar.");
+      }
+      const xNew = x - fCurr * (x - xPrev) / (fCurr - fPrev);
+      const error = Math.abs(xNew - x);
+
+      iter.push({
+        k,
+        x: xNew,
+        fx: f(xNew),
+        error: error
+      });
+
+      if (error < tol || Math.abs(fCurr) < tol) {
+        x = xNew;
+        break;
+      }
+
+      xPrev = x;
+      fPrev = fCurr;
+      x = xNew;
+      fCurr = f(x);
+    }
+
+    const minDom = Math.min(x0, x1) - 2;
+    const maxDom = Math.max(x0, x1) + 2;
+    return { root: x, iterations: iter, domain: [minDom, maxDom] };
+  }
+
+  // --------- Gráfico en canvas ---------
+  function drawGraph(f, root, xMin, xMax) {
+    const canvas = document.getElementById("graph");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // Limpia
+    ctx.clearRect(0, 0, w, h);
+
+    // Si el dominio está degenerado, lo arreglamos
+    if (!isFinite(xMin) || !isFinite(xMax) || xMin === xMax) {
+      xMin = -10;
+      xMax = 10;
+    }
+
+    // Muestreamos puntos
+    const N = 400;
+    const xs = [];
+    const ys = [];
+    let yMin = Infinity;
+    let yMax = -Infinity;
+
+    for (let i = 0; i <= N; i++) {
+      const x = xMin + (xMax - xMin) * (i / N);
+      let y = f(x);
+      if (!isFinite(y)) {
+        y = NaN;
+      }
+      xs.push(x);
+      ys.push(y);
+      if (isFinite(y)) {
+        if (y < yMin) yMin = y;
+        if (y > yMax) yMax = y;
+      }
+    }
+
+    if (!isFinite(yMin) || !isFinite(yMax) || yMin === yMax) {
+      yMin = -10;
+      yMax = 10;
+    }
+
+    function xToPx(x) {
+      return ((x - xMin) / (xMax - xMin)) * w;
+    }
+
+    function yToPy(y) {
+      return ((yMax - y) / (yMax - yMin)) * h;
+    }
+
+    // Fondo
+    ctx.fillStyle = "#020617";
+    ctx.fillRect(0, 0, w, h);
+
+    // Ejes
+    ctx.strokeStyle = "#1f2937";
+    ctx.lineWidth = 1;
+
+    // Eje x
+    if (yMin < 0 && yMax > 0) {
+      const y0 = yToPy(0);
+      ctx.beginPath();
+      ctx.moveTo(0, y0);
+      ctx.lineTo(w, y0);
+      ctx.stroke();
+    }
+
+    // Eje y
+    if (xMin < 0 && xMax > 0) {
+      const x0 = xToPx(0);
+      ctx.beginPath();
+      ctx.moveTo(x0, 0);
+      ctx.lineTo(x0, h);
+      ctx.stroke();
+    }
+
+    // Curva f(x)
+    ctx.strokeStyle = "#3b82f6";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let first = true;
+    for (let i = 0; i <= N; i++) {
+      const y = ys[i];
+      if (!isFinite(y)) {
+        first = true;
+        continue;
+      }
+      const px = xToPx(xs[i]);
+      const py = yToPy(y);
+      if (first) {
+        ctx.moveTo(px, py);
+        first = false;
+      } else {
+        ctx.lineTo(px, py);
+      }
+    }
+    ctx.stroke();
+
+    // Punto de la raíz
+    if (root !== undefined && isFinite(root)) {
+      const yRoot = f(root);
+      if (isFinite(yRoot)) {
+        const px = xToPx(root);
+        const py = yToPy(yRoot);
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+  }
+
+  // --------- UI ---------
+  function clearTable() {
+    document.getElementById("tableBody").innerHTML = "";
+    document.getElementById("tableContainer").style.display = "none";
+  }
+
+  function clearAll() {
+    document.getElementById("output").textContent = "";
+    clearTable();
+    const ctx = document.getElementById("graph").getContext("2d");
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  }
+
+  function fillTable(iterations) {
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+    iterations.forEach(row => {
+      const tr = document.createElement("tr");
+
+      function td(value, digits) {
+        const c = document.createElement("td");
+        if (value === null || value === undefined) {
+          c.textContent = "-";
+        } else if (typeof value === "number") {
+          c.textContent = value.toExponential(digits);
+        } else {
+          c.textContent = value;
+        }
+        return c;
+      }
+
+      tr.appendChild(td(row.k, 0));
+      tr.appendChild(td(row.x, 6));
+      tr.appendChild(td(row.fx, 3));
+      tr.appendChild(td(row.error, 3));
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById("tableContainer").style.display = "block";
+  }
+
+  function runMethod(method) {
+    clearAll();
+    const output = document.getElementById("output");
+
+    try {
+      const expr = document.getElementById("funcInput").value;
+      const f = parseFunction(expr);
+
+      const tol = parseFloat(document.getElementById("tolInput").value) || 1e-6;
+      const maxIter = parseInt(document.getElementById("maxIterInput").value || "50", 10);
+
+      let res;
+      if (method === "bisection") {
+        const a = parseFloat(document.getElementById("aInput").value);
+        const b = parseFloat(document.getElementById("bInput").value);
+        if (!isFinite(a) || !isFinite(b)) {
+          throw new Error("Para bisección debes ingresar a y b.");
+        }
+        res = bisection(f, a, b, tol, maxIter);
+
+      } else if (method === "newton") {
+        const x0 = parseFloat(document.getElementById("x0Input").value);
+        if (!isFinite(x0)) {
+          throw new Error("Para Newton debes ingresar x₀.");
+        }
+        res = newtonMethod(f, x0, tol, maxIter);
+
+      } else if (method === "secant") {
+        const x0 = parseFloat(document.getElementById("x0Input").value);
+        const x1 = parseFloat(document.getElementById("x1Input").value);
+        if (!isFinite(x0) || !isFinite(x1)) {
+          throw new Error("Para Secante debes ingresar x₀ y x₁.");
+        }
+        res = secantMethod(f, x0, x1, tol, maxIter);
+      } else {
+        throw new Error("Método desconocido.");
+      }
+
+      const root = res.root;
+      const iters = res.iterations;
+      const last = iters[iters.length - 1];
+      const methodName =
+        method === "bisection" ? "Bisección" :
+        method === "newton"    ? "Newton-Raphson" :
+                                 "Secante";
+
+      output.innerHTML =
+        `<strong>Método: ${methodName}</strong>\n` +
+        `Raíz aproximada: x ≈ ${root.toPrecision(10)}\n` +
+        `f(x) ≈ ${f(root).toExponential(6)}\n` +
+        `Iteraciones: ${iters.length}`;
+
+      fillTable(iters);
+
+      // Dominio para el gráfico
+      let [xMin, xMax] = res.domain;
+      // Ajuste extra por seguridad
+      if (!isFinite(xMin) || !isFinite(xMax) || xMin === xMax) {
+        xMin = root - 5;
+        xMax = root + 5;
+      }
+      drawGraph(f, root, xMin, xMax);
+
+    } catch (e) {
+      output.textContent = "Error: " + e.message;
+      console.error(e);
+    }
+  }
+</script>
+</body>
+</html>
